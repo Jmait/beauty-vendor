@@ -4,13 +4,13 @@ import 'package:beauty_connect_vendor/core/apis/auth/auth_api_absract.dart';
 import 'package:beauty_connect_vendor/src/screens/auth/signup/personal_details.dart';
 import 'package:beauty_connect_vendor/src/widgets/buttons.dart';
 import 'package:flutter/material.dart';
-
+    String? address;
 class BusinessAddressPage extends StatelessWidget {
   const BusinessAddressPage({super.key, required this.data});
   final BusinessSetupRequestBody data;
   @override
   Widget build(BuildContext context) {
-    String? address;
+
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
@@ -68,7 +68,7 @@ class BusinessAddressPage extends StatelessWidget {
                 SizedBox(
                   height: MediaQuery.of(context).size.height * 0.3,
                 ),
-                const Divider(),
+                
                 const SizedBox(
                   height: 8,
                 ),

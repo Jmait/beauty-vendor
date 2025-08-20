@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:beauty_connect_vendor/constants/routes_names.dart';
 import 'package:beauty_connect_vendor/constants/styles.dart';
 import 'package:beauty_connect_vendor/core/network/network_error.dart';
 import 'package:beauty_connect_vendor/core/viewModels/auth_vm/auth_vm.dart';
@@ -17,7 +18,9 @@ class UploadWorkPlacePhotoPage extends StatelessWidget {
     XFile? pickedFile;
     return SafeArea(
         child: Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+      ),
       body: Padding(
         padding: const EdgeInsets.only(left: 16.0, right: 16.0),
         child: Column(
@@ -68,7 +71,7 @@ class UploadWorkPlacePhotoPage extends StatelessWidget {
             const Expanded(
               child: SizedBox(),
             ),
-            const Divider(),
+            
             Padding(
               padding: const EdgeInsets.only(bottom: 16.0, right: 40, left: 40),
               child:
@@ -81,7 +84,7 @@ class UploadWorkPlacePhotoPage extends StatelessWidget {
                       ApiResponse res = await model.updateBusinessImage(
                           images, globalBusinessId);
                       if (res.isSuccess == true && context.mounted) {
-                        Navigator.pop(context);
+                        Navigator.popAndPushNamed(context,RouteNames.homePage,);
                       }
                       //Update the user
                     }

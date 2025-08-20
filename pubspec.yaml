@@ -27,9 +27,12 @@ environment:
 # dependencies can be manually updated by changing the version numbers below to
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
+dependency_overrides:
+  flutter_plugin_android_lifecycle: ^2.0.15
 dependencies:
   flutter:
     sdk: flutter
+  win32: ^5.6.0
 
 
   # The following adds the Cupertino Icons font to your application.
@@ -44,6 +47,7 @@ dependencies:
   provider: ^6.1.2
   url_launcher: ^6.3.0
   intl: ^0.19.0
+  introduction_screen: ^3.1.17
   get_it: ^7.7.0
   dio: ^5.7.0
   flutter_secure_storage: ^9.2.2

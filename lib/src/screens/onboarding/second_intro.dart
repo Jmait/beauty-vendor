@@ -16,43 +16,7 @@ class SecondProductIntroductionPage extends StatelessWidget {
         padding: const EdgeInsets.only(top: 48.0, right: 60, left: 61),
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 112, right: 112),
-              child: Row(children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 17.22,
-                    width: 17.22,
-                    child: CircleAvatar(),
-                  ),
-                ),
-                SizedBox(
-                  width: 14,
-                ),
-                Expanded(
-                  child: SizedBox(
-                    height: 17.22,
-                    width: 17.22,
-                    child: CircleAvatar(
-                      backgroundColor: Color(0xFF031624),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 14,
-                ),
-                Expanded(
-                  child: SizedBox(
-                    height: 17.22,
-                    width: 17.22,
-                    child: CircleAvatar(),
-                  ),
-                ),
-              ]),
-            ),
-            SizedBox(
-              height: 94,
-            ),
+            
             Center(
               child: Stack(
                 children: [
@@ -274,17 +238,7 @@ class SecondProductIntroductionPage extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(
-              height: 60,
-            ),
-            PrimaryButton(
-                onPressed: () {
-                  Navigator.pushNamed(
-                    context,
-                    RouteNames.onboardingPage3,
-                  );
-                },
-                label: 'Next'),
+            
           ],
         ),
       ),

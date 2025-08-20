@@ -54,11 +54,13 @@ class ServicesApi implements ServicesAPiAbstract {
 
   @override
   Future getMyServices(String businessId) async {
+    print(businessId);
     Response response = await _networkProvider.call(
-      '/service?page=1&limit=100&businessId=$businessId',
+      '/services/$businessId/category',
       RequestMethod.get,
       true,
     );
+    print(response);
     return response;
   }
 

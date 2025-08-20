@@ -4,13 +4,15 @@ import 'package:beauty_connect_vendor/core/apis/auth/auth_api_absract.dart';
 import 'package:beauty_connect_vendor/core/network/network_error.dart';
 import 'package:beauty_connect_vendor/core/viewModels/provider_arch/base_view.dart';
 import 'package:beauty_connect_vendor/core/viewModels/services_vm/service_api_vm.dart';
-import 'package:beauty_connect_vendor/src/screens/screens.dart';
+
 import 'package:beauty_connect_vendor/src/widgets/buttons.dart';
 import 'package:beauty_connect_vendor/src/widgets/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:intl/intl.dart';
 
+TimeOfDay fixedTime(int hour, [int minute = 0]) {
+  return TimeOfDay(hour: hour, minute: minute);
+}
 class BusinessHoursPage extends StatefulWidget {
   const BusinessHoursPage({super.key, required this.payload});
   final BusinessSetupRequestBody payload;
@@ -19,98 +21,63 @@ class BusinessHoursPage extends StatefulWidget {
 }
 
 class _SignupPageStepFourState extends State<BusinessHoursPage> {
-  Set<String> selectedDays = {
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday'
-  };
-  List<BusinessAvailability> availability = [
-    BusinessAvailability(
-      'Monday',
-      TimeOfDay.now(),
-      TimeOfDay.now(),
-      true,
-    ),
-    BusinessAvailability(
-      'Tuesday',
-      TimeOfDay.now(),
-      TimeOfDay.now(),
-      true,
-    ),
-    BusinessAvailability(
-      'Wednesday',
-      TimeOfDay.now(),
-      TimeOfDay.now(),
-      true,
-    ),
-    BusinessAvailability(
-      'Thursday',
-      TimeOfDay.now(),
-      TimeOfDay.now(),
-      true,
-    ),
-    BusinessAvailability(
-      'Friday',
-      TimeOfDay.now(),
-      TimeOfDay.now(),
-      true,
-    ),
-    BusinessAvailability(
-      'Saturday',
-      TimeOfDay.now(),
-      TimeOfDay.now(),
-      true,
-    ),
-    BusinessAvailability(
-      'Sunday',
-      TimeOfDay.now(),
-      TimeOfDay.now(),
-      false,
-    ),
-  ];
-  void toggleSelection(String serviceTitle) {
+
+
+
+   
+
+   final availability = <BusinessAvailability>[
+  BusinessAvailability('Monday', fixedTime(8), fixedTime(16), true),
+  BusinessAvailability('Tuesday', fixedTime(8), fixedTime(16), true),
+  BusinessAvailability('Wednesday', fixedTime(8), fixedTime(16), true),
+  BusinessAvailability('Thursday', fixedTime(8), fixedTime(16), true),
+  BusinessAvailability('Friday', fixedTime(8), fixedTime(16), true),
+  BusinessAvailability('Saturday', fixedTime(10), fixedTime(14), false),
+  BusinessAvailability('Sunday', fixedTime(10), fixedTime(14), false),
+];
+BusinessAvailability selectAvailability(String dayOfTheWeek){
+   return availability.firstWhere((e)=>e.dayOfTheWeek==dayOfTheWeek);
+   }
+
+    void toggleSelection(String dayOfTheWeek) {
+     final day = selectAvailability(dayOfTheWeek);
     setState(() {
-      if (selectedDays.contains(serviceTitle)) {
-        selectedDays.remove(serviceTitle);
-        availability.remove(
-          BusinessAvailability(
-            serviceTitle,
-            TimeOfDay.now(),
-            TimeOfDay.now(),
-            true,
-          ),
-        );
+      if (day.isOn==true) {
+          
+          day.isOn = false;
+          
       } else {
-        selectedDays.add(serviceTitle);
-        availability.add(
-          BusinessAvailability(
-            serviceTitle,
-            TimeOfDay.now(),
-            TimeOfDay.now(),
-            true,
-          ),
-        );
+       day.isOn=true;
+        
       }
     });
   }
+ 
 
-  TimeOfDay openingTime = TimeOfDay.now();
-  TimeOfDay closingTime = TimeOfDay.now();
+   TimeOfDay setOpeningTime(String dayOfTheWeek, TimeOfDay time){
 
-  TimeOfDay mondOpening = TimeOfDay.now();
-  TimeOfDay mondClosing = TimeOfDay.now();
-  TimeOfDay tueOpening = TimeOfDay.now();
-  TimeOfDay tueClosing = TimeOfDay.now();
-  TimeOfDay wedOpening = TimeOfDay.now();
-  TimeOfDay wedClosing = TimeOfDay.now();
-  TimeOfDay friOpening = TimeOfDay.now();
-  TimeOfDay friClosing = TimeOfDay.now();
-  TimeOfDay satOpening = TimeOfDay.now();
-  TimeOfDay satClosing = TimeOfDay.now();
-  TimeOfDay sunOpening = TimeOfDay.now();
-  TimeOfDay sunClosing = TimeOfDay.now();
+   return availability.firstWhere((e)=>e.dayOfTheWeek==dayOfTheWeek).from=time;
+   }
+  TimeOfDay setClosingTime(String dayOfTheWeek, TimeOfDay time) {
+  final dayAvailability = availability.firstWhere(
+    (e) => e.dayOfTheWeek == dayOfTheWeek,
+    orElse: () => throw Exception('Day not found'),
+  );
+
+  final openingMinutes = dayAvailability.from.hour * 60 + dayAvailability.from.minute;
+  final closingMinutes = time.hour * 60 + time.minute;
+
+  if (closingMinutes <= openingMinutes) {
+    ToastUtil.showToast(context, 'Select time greater than your opening time');
+    return dayAvailability.to;
+  }
+
+  dayAvailability.to = time;
+  return dayAvailability.to;
+}
+
+ 
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -166,10 +133,10 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                     ),
                     BusinessHoursCard(
                       dayOfTheWeek: 'Sunday',
-                      isActive: selectedDays.contains('Sunday'),
+                      isActive: selectAvailability('Sunday').isOn==true,
                       onChanged: (v) => toggleSelection('Sunday'),
                       onHourSelected: () {
-                        if (selectedDays.contains('Sunday')) {
+                        if (selectAvailability('Sunday').isOn==true) {
                           showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
@@ -178,20 +145,17 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                 return StatefulBuilder(
                                     builder: (context, setModalState) {
                                   return TimeSelectionWidget(
-                                    closingTime: sunClosing,
-                                    openingTime: sunOpening,
+                                    closingTime: selectAvailability('Sunday').to,
+                                    openingTime: selectAvailability('Sunday').from,
                                     onOpeningTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: sunOpening,
+                                        initialTime: selectAvailability('Sunday').from,
                                       ).then((value) {
                                         if (value != null) {
+
                                           setModalState(() {
-                                            sunOpening = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek == 'Sunday')
-                                                .from = sunOpening;
+                                             setOpeningTime('Sunday', value);
                                           });
                                         }
                                       });
@@ -203,15 +167,11 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                     onClosingTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: sunClosing,
+                                        initialTime: selectAvailability('Sunday').to,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            sunClosing = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek == 'Sunday')
-                                                .to = sunClosing;
+                                           setClosingTime('Sunday', value);
                                           });
                                         }
                                       });
@@ -228,11 +188,11 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                       },
                       from: availability
                           .firstWhere((e) => e.dayOfTheWeek == 'Sunday')
-                          .from!
+                          .from
                           .format(context),
                       to: availability
                           .firstWhere((e) => e.dayOfTheWeek == 'Sunday')
-                          .to!
+                          .to
                           .format(context),
                       paddingRed: -3,
                     ),
@@ -241,10 +201,10 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                     ),
                     BusinessHoursCard(
                       dayOfTheWeek: 'Monday',
-                      isActive: selectedDays.contains('Monday'),
+                      isActive:  selectAvailability('Monday').isOn==true,
                       onChanged: (v) => toggleSelection('Monday'),
                       onHourSelected: () {
-                        if (selectedDays.contains('Monday')) {
+                        if ( selectAvailability('Monday').isOn==true) {
                           showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
@@ -253,20 +213,16 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                 return StatefulBuilder(
                                     builder: (context, setModalState) {
                                   return TimeSelectionWidget(
-                                    closingTime: mondClosing,
-                                    openingTime: mondOpening,
+                                    closingTime: selectAvailability('Monday').to,
+                                    openingTime: selectAvailability('Monday').from,
                                     onOpeningTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: mondOpening,
+                                        initialTime: selectAvailability('Monday').from,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            mondOpening = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek == 'Monday')
-                                                .from = mondOpening;
+                                            setOpeningTime('Monday', value);
                                           });
                                         }
                                       });
@@ -278,15 +234,11 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                     onClosingTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: mondClosing,
+                                        initialTime: selectAvailability('Monday').to,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            mondClosing = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek == 'Monday')
-                                                .to = mondClosing;
+                                           setClosingTime('Monday', value);
                                           });
                                         }
                                       });
@@ -301,13 +253,9 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                           );
                         }
                       },
-                      from: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Monday')
-                          .from!
+                      from:selectAvailability('Monday').from
                           .format(context),
-                      to: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Monday')
-                          .to!
+                      to: selectAvailability('Monday').to
                           .format(context),
                     ),
                     const Divider(
@@ -315,10 +263,10 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                     ),
                     BusinessHoursCard(
                       dayOfTheWeek: 'Tuesday',
-                      isActive: selectedDays.contains('Tuesday'),
+                      isActive: selectAvailability('Tuesday').isOn==true,
                       onChanged: (v) => toggleSelection('Tuesday'),
                       onHourSelected: () {
-                        if (selectedDays.contains('Tuesday')) {
+                        if ( selectAvailability('Tuesday').isOn==true) {
                           showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
@@ -327,20 +275,16 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                 return StatefulBuilder(
                                     builder: (context, setModalState) {
                                   return TimeSelectionWidget(
-                                    closingTime: tueClosing,
-                                    openingTime: tueOpening,
+                                    closingTime: selectAvailability('Tuesday').to,
+                                    openingTime: selectAvailability('Tuesday').from,
                                     onOpeningTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: tueOpening,
+                                        initialTime: selectAvailability('Tuesday').from,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            tueOpening = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek == 'Tuesday')
-                                                .from = tueOpening;
+                                            setOpeningTime('Tuesday', value);
                                           });
                                         }
                                       });
@@ -352,15 +296,11 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                     onClosingTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: tueClosing,
+                                        initialTime: selectAvailability('Tuesday').to,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            tueClosing = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek == 'Tuesday')
-                                                .to = tueClosing;
+                                              setClosingTime('Tuesday', value);
                                           });
                                         }
                                       });
@@ -375,13 +315,9 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                           );
                         }
                       },
-                      from: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Tuesday')
-                          .from!
+                      from:selectAvailability('Tuesday').from
                           .format(context),
-                      to: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Tuesday')
-                          .to!
+                      to: selectAvailability('Tuesday').to
                           .format(context),
                       paddingRed: 4,
                     ),
@@ -390,10 +326,10 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                     ),
                     BusinessHoursCard(
                       dayOfTheWeek: 'Wednesday',
-                      isActive: selectedDays.contains('Wednesday'),
+                      isActive: selectAvailability('Wednesday').isOn==true,
                       onChanged: (v) => toggleSelection('Wednesday'),
                       onHourSelected: () {
-                        if (selectedDays.contains('Wednesday')) {
+                        if (selectAvailability('Wednesday').isOn==true) {
                           showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
@@ -402,21 +338,16 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                 return StatefulBuilder(
                                     builder: (context, setModalState) {
                                   return TimeSelectionWidget(
-                                    closingTime: wedClosing,
-                                    openingTime: wedOpening,
+                                    closingTime: selectAvailability('Wednesday').to,
+                                    openingTime: selectAvailability('Wednesday').from,
                                     onOpeningTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: wedOpening,
+                                        initialTime: selectAvailability('Wednesday').from,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            wedOpening = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek ==
-                                                    'Wednesday')
-                                                .from = wedOpening;
+                                           setOpeningTime('Wednesday', value);
                                           });
                                         }
                                       });
@@ -428,16 +359,11 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                     onClosingTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: wedClosing,
+                                        initialTime: selectAvailability('Wednesday').to,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            wedClosing = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek ==
-                                                    'Wednesday')
-                                                .to = wedClosing;
+                                            setClosingTime('Wednesday', value);
                                           });
                                         }
                                       });
@@ -452,13 +378,9 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                           );
                         }
                       },
-                      from: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Wednesday')
-                          .from!
+                      from: selectAvailability('Wednesday').from
                           .format(context),
-                      to: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Wednesday')
-                          .to!
+                      to: selectAvailability('Wednesday').to
                           .format(context),
                       paddingRed: 28,
                     ),
@@ -468,7 +390,7 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                     BusinessHoursCard(
                       dayOfTheWeek: 'Thursday',
                       onHourSelected: () {
-                        if (selectedDays.contains('Thursday')) {
+                        if (selectAvailability('Thursday').isOn==true) {
                           showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
@@ -477,21 +399,16 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                 return StatefulBuilder(
                                     builder: (context, setModalState) {
                                   return TimeSelectionWidget(
-                                    closingTime: closingTime,
-                                    openingTime: openingTime,
+                                    closingTime: selectAvailability('Thursday').to,
+                                    openingTime: selectAvailability('Thursday').from,
                                     onOpeningTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: closingTime,
+                                        initialTime: selectAvailability('Thursday').to,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            openingTime = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek ==
-                                                    'Thursday')
-                                                .from = openingTime;
+                                            setOpeningTime('Thursday', value);
                                           });
                                         }
                                       });
@@ -503,16 +420,12 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                     onClosingTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: closingTime,
+                                        initialTime: selectAvailability('Thursday').to,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            closingTime = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek ==
-                                                    'Thursday')
-                                                .to = closingTime;
+
+                                              setClosingTime('Thursday', value);
                                           });
                                         }
                                       });
@@ -527,15 +440,11 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                           );
                         }
                       },
-                      from: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Thursday')
-                          .from!
+                      from:selectAvailability('Thursday').from
                           .format(context),
-                      to: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Thursday')
-                          .to!
+                      to: selectAvailability('Thursday').to
                           .format(context),
-                      isActive: selectedDays.contains('Thursday'),
+                      isActive: selectAvailability('Thursday').isOn==true,
                       onChanged: (v) => toggleSelection('Thursday'),
                       paddingRed: 10,
                     ),
@@ -544,9 +453,9 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                     ),
                     BusinessHoursCard(
                       dayOfTheWeek: 'Friday',
-                      isActive: selectedDays.contains('Friday'),
+                      isActive: selectAvailability('Friday').isOn==true,
                       onHourSelected: () {
-                        if (selectedDays.contains('Friday')) {
+                        if ( selectAvailability('Friday').isOn==true) {
                           showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
@@ -555,20 +464,16 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                 return StatefulBuilder(
                                     builder: (context, setModalState) {
                                   return TimeSelectionWidget(
-                                    closingTime: friClosing,
-                                    openingTime: friOpening,
+                                    closingTime: selectAvailability('Friday').to,
+                                    openingTime: selectAvailability('Friday').from,
                                     onOpeningTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: friOpening,
+                                        initialTime: selectAvailability('Friday').from,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            friOpening = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek == 'Friday')
-                                                .from = friOpening;
+                                            setOpeningTime('Friday', value);
                                           });
                                         }
                                       });
@@ -580,15 +485,12 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                     onClosingTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: friClosing,
+                                        initialTime:  selectAvailability('Friday').to,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            friClosing = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek == 'Friday')
-                                                .to = friClosing;
+                                            
+                                             setClosingTime('Friday', value);
                                           });
                                         }
                                       });
@@ -604,13 +506,9 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                         }
                       },
                       onChanged: (v) => toggleSelection('Friday'),
-                      from: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Friday')
-                          .from!
+                      from: selectAvailability('Friday').from
                           .format(context),
-                      to: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Friday')
-                          .to!
+                      to: selectAvailability('Friday').to
                           .format(context),
                       paddingRed: -14,
                     ),
@@ -620,7 +518,7 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                     BusinessHoursCard(
                       dayOfTheWeek: 'Saturday',
                       onHourSelected: () {
-                        if (selectedDays.contains('Saturday')) {
+                        if ( selectAvailability('Saturday').isOn==true) {
                           showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
@@ -629,21 +527,20 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                 return StatefulBuilder(
                                     builder: (context, setModalState) {
                                   return TimeSelectionWidget(
-                                    closingTime: satClosing,
-                                    openingTime: satOpening,
+                                    closingTime: selectAvailability('Saturday').to,
+                                    openingTime: selectAvailability('Saturday').from,
                                     onOpeningTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: satOpening,
+                                        initialTime: selectAvailability('Saturday').from,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            satOpening = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek ==
-                                                    'Saturday')
-                                                .from = satOpening;
+                                              try{
+                                                setClosingTime('Saturday', value);
+                                              }catch(error){
+                                                ToastUtil.showToast(context, error.toString());
+                                              }
                                           });
                                         }
                                       });
@@ -655,16 +552,11 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                                     onClosingTimeSelected: () {
                                       showTimePicker(
                                         context: context,
-                                        initialTime: satClosing,
+                                        initialTime: selectAvailability('Saturday').to,
                                       ).then((value) {
                                         if (value != null) {
                                           setModalState(() {
-                                            satClosing = value;
-                                            availability
-                                                .firstWhere((e) =>
-                                                    e.dayOfTheWeek ==
-                                                    'Saturday')
-                                                .to = satClosing;
+                                             setClosingTime('Saturday', value);
                                           });
                                         }
                                       });
@@ -679,15 +571,11 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                           );
                         }
                       },
-                      isActive: selectedDays.contains('Saturday'),
+                      isActive: selectAvailability('Saturday').isOn==true,
                       onChanged: (v) => toggleSelection('Saturday'),
-                      from: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Saturday')
-                          .from!
+                      from:selectAvailability('Saturday').from
                           .format(context),
-                      to: availability
-                          .firstWhere((e) => e.dayOfTheWeek == 'Saturday')
-                          .to!
+                      to: selectAvailability('Saturday').to
                           .format(context),
                       paddingRed: 9,
                     ),
@@ -704,14 +592,16 @@ class _SignupPageStepFourState extends State<BusinessHoursPage> {
                   child: PrimaryButton(
                     label: model.isBusy ? 'Please wait...' : 'Done',
                     onPressed: () async {
+                      print(widget.payload.address);
                       BusinessSetupRequestBody body = BusinessSetupRequestBody(
                         businessName: widget.payload.businessName,
                         phoneNumber: widget.payload.phoneNumber,
                         serviceCategoryIds: widget.payload.serviceCategoryIds,
                         website: widget.payload.website,
-                        address: widget.payload.address?['place'],
+                        address: widget.payload.address,
                         availability: availability,
                       );
+                      print(body.toJson());
                       ApiResponse res = await model.createBusiness(body);
                       if (res.isSuccess == true) {
                         Navigator.pushNamed(

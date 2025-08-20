@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 abstract class AuthApiAbsctract {
   Future signup(SignupRequestBody bogy);
   Future login(LoginRequestBody body);
-  Future emailExist();
+  Future emailExist(String? email);
   Future userActivities(String status);
   Future profile();
   Future deleteProfile();
@@ -66,8 +66,8 @@ class BusinessSetupRequestBody {
 
 class BusinessAvailability {
   String? dayOfTheWeek;
-  TimeOfDay? from;
-  TimeOfDay? to;
+  TimeOfDay from;
+  TimeOfDay to;
   bool? isOn;
   final now = DateTime.now();
   BusinessAvailability(
@@ -80,9 +80,9 @@ class BusinessAvailability {
     Map<String, dynamic> data = {};
     data['dayOfTheWeek'] = dayOfTheWeek;
     data['from'] =
-        '${DateTime(now.year, now.month, now.day, from!.hour, from!.minute).toIso8601String()}Z';
+        '${DateTime(now.year, now.month, now.day, from.hour, from.minute).toIso8601String()}Z';
     data['to'] =
-        '${DateTime(now.year, now.month, now.day, to!.hour, to!.minute).toIso8601String()}Z';
+        '${DateTime(now.year, now.month, now.day, to.hour, to.minute).toIso8601String()}Z';
     data['isOn'] = isOn;
     return data;
   }

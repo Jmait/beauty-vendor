@@ -1,6 +1,7 @@
 import 'package:beauty_connect_vendor/core/viewModels/page_navigation_vm.dart';
 import 'package:beauty_connect_vendor/core/viewModels/provider_arch/locator.dart';
 import 'package:beauty_connect_vendor/routes.dart';
+import 'package:beauty_connect_vendor/src/screens/onboarding/welcome.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -31,10 +32,11 @@ class MyApp extends StatelessWidget {
         // colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
         brightness: Brightness.light,
+      
         // Set the default background color to white
         scaffoldBackgroundColor: Colors.white,
       ),
-      home: const FirstProductIntroductionPage(),
+      home:  OnboardingScreen(),
       onGenerateRoute: (settings) => generateRoute(settings),
     );
   }

@@ -17,7 +17,9 @@ class LoginPage extends StatelessWidget {
     String? password;
     return SafeArea(
       child: Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+        ),
         body: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.only(left: 16.0, right: 16.0),
@@ -135,7 +137,7 @@ class LoginPage extends StatelessWidget {
                           );
                         }
                         final LoginRequestBody body = LoginRequestBody(
-                          email: email!.trim(),
+                          email: email!.trim().toLowerCase(),
                           password: password!.trim(),
                         );
                         ApiResponse res = await model.login(body);

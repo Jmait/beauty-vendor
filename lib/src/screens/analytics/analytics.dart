@@ -28,7 +28,7 @@ class AnalyticsPage extends StatelessWidget {
         ),
         body: BaseViewModel<AnalyticsViewModel>(onModelReady: (model) {
           WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-            if (globalBusinessId != null) {
+            if (globalBusinessId != null&&globalBusinessId!.isNotEmpty) {
               model.getDashboardStats(globalBusinessId.toString());
             }
           });
@@ -149,7 +149,9 @@ class AnalyticsPage extends StatelessWidget {
                             print('nah views');
                             WidgetsBinding.instance
                                 .addPostFrameCallback((timeStamp) {
-                              model.viewsBarStats('$globalBusinessId');
+                               if (globalBusinessId!=null&&globalBusinessId!.isNotEmpty) {
+                                 model.viewsBarStats('$globalBusinessId');
+                               }
                             });
                           }, builder: (context, model, child) {
                             if (model.isBusy) {
@@ -174,7 +176,9 @@ class AnalyticsPage extends StatelessWidget {
                                 print('you called me');
                                 WidgetsBinding.instance
                                     .addPostFrameCallback((timeStamp) {
-                                  model.bookingBarStats('$globalBusinessId');
+                                    if (globalBusinessId!=null&&globalBusinessId!.isNotEmpty) {
+                                      model.bookingBarStats('$globalBusinessId');
+                                    }
                                 });
                               }, builder: (context, model, child) {
                                 return const AnalyticsChart(
@@ -189,8 +193,10 @@ class AnalyticsPage extends StatelessWidget {
                                     onModelReady: (model) {
                                     WidgetsBinding.instance
                                         .addPostFrameCallback((timeStamp) {
-                                      model
+                                        if (globalBusinessId!=null&&globalBusinessId!.isNotEmpty) {
+                                          model
                                           .ratingsBarStats('$globalBusinessId');
+                                        }
                                     });
                                   }, builder: (context, model, child) {
                                     return const AnalyticsChart(
@@ -204,8 +210,10 @@ class AnalyticsPage extends StatelessWidget {
                                     onModelReady: (model) {
                                     WidgetsBinding.instance
                                         .addPostFrameCallback((timeStamp) {
-                                      model.revenuneBarStats(
+                                        if (globalBusinessId!=null&&globalBusinessId!.isNotEmpty) {
+                                          model.revenuneBarStats(
                                           '$globalBusinessId');
+                                        }
                                     });
                                   }, builder: (context, model, child) {
                                     return const AnalyticsChart(

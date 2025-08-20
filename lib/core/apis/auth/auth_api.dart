@@ -6,9 +6,14 @@ import 'package:dio/dio.dart';
 class AuthApis implements AuthApiAbsctract {
   final NetworkProvider _networkProvider = NetworkProvider();
   @override
-  Future emailExist() {
-    // TODO: implement emailExist
-    throw UnimplementedError();
+  Future emailExist(String? email) async{
+   Response response = await _networkProvider.call(
+      '/user/email-exist',
+      RequestMethod.post,
+      false,
+      data: {"email":email},
+    );
+    return response;
   }
 
   @override

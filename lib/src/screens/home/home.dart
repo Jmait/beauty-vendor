@@ -5,7 +5,6 @@ import 'package:beauty_connect_vendor/core/viewModels/analytics_vm.dart';
 import 'package:beauty_connect_vendor/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:beauty_connect_vendor/core/viewModels/page_navigation_vm.dart';
 import 'package:beauty_connect_vendor/core/viewModels/provider_arch/base_view.dart';
-import 'package:beauty_connect_vendor/core/viewModels/services_vm/service_api_vm.dart';
 import 'package:beauty_connect_vendor/src/screens/home/setup_guide.dart';
 import 'package:beauty_connect_vendor/src/screens/notifications/activity/appointment.dart';
 import 'package:flutter/material.dart';
@@ -37,17 +36,10 @@ class HomePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (calculateCompletionPercentage(
-                        businessDataFromProfile: model.business) <
+                        data: model.businessModel?.data?.business) <
                     100)
-                  BaseViewModel<ServiceApiVm>(onModelReady: (model) {
-                    if (globalBusinessId != null) {
-                      model.getMyBusinessDetails('$globalBusinessId');
-                      return;
-                    }
-                  }, builder: (context, model, child) {
-                    return GestureDetector(
+                  GestureDetector(
                       onTap: () {
-                        print('hello');
                         Navigator.pushNamed(context, RouteNames.setupGuidePage);
                       },
                       child: Container(
@@ -72,7 +64,7 @@ class HomePage extends StatelessWidget {
                               ),
                               child: Center(
                                 child: Text(
-                                  '${calculateCompletionPercentage(model: model.businessDetailsModel)}%',
+                                  '${calculateCompletionPercentage(data: model.businessModel?.data?.business)}%',
                                   style: GlobalStyles.pSize16.copyWith(
                                     fontWeight: FontWeight.w500,
                                     color: Colors.white,
@@ -84,7 +76,7 @@ class HomePage extends StatelessWidget {
                               width: 16,
                             ),
                             Text(
-                              'Complete your setup',
+                              'Complete your business setup',
                               style: GlobalStyles.pSize16.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
@@ -102,8 +94,7 @@ class HomePage extends StatelessWidget {
                           ],
                         ),
                       ),
-                    );
-                  }),
+                    ),
                 Padding(
                   padding: const EdgeInsets.only(
                     left: 16.0,
@@ -112,7 +103,8 @@ class HomePage extends StatelessWidget {
                   ),
                   child: BaseViewModel<AnalyticsViewModel>(
                       onModelReady: (model) async {
-                    if (globalBusinessId != null) {
+                    if (globalBusinessId != null&&globalBusinessId!.isNotEmpty) {
+                      print('caller tunes');
                       await model
                           .getDashboardStats(globalBusinessId.toString());
                     }
@@ -180,7 +172,9 @@ class HomePage extends StatelessWidget {
                 ),
                 BaseViewModel<ActivitiesVm>(onModelReady: (model) {
                   WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-                    model.userActivities('PENDING');
+                     if (globalBusinessId!=null&&globalBusinessId!.isNotEmpty) {
+                       model.userActivities('PENDING');
+                     }
                   });
                 }, builder: (context, model, child) {
                   if (model.isBusy) {

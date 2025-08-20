@@ -1,6 +1,7 @@
 import 'package:beauty_connect_vendor/constants/routes_names.dart';
 import 'package:beauty_connect_vendor/constants/styles.dart';
 import 'package:beauty_connect_vendor/core/apis/auth/auth_api_absract.dart';
+import 'package:beauty_connect_vendor/core/network/network_error.dart';
 import 'package:beauty_connect_vendor/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:beauty_connect_vendor/core/viewModels/provider_arch/base_view.dart';
 import 'package:beauty_connect_vendor/src/widgets/toast.dart';
@@ -19,6 +20,7 @@ class SignupPageStepOne extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.white,
+          elevation: 0,
         ),
         body: SingleChildScrollView(
           child: Padding(
@@ -70,8 +72,15 @@ class SignupPageStepOne extends StatelessWidget {
                     height: 32,
                   ),
                   PrimaryFormField(
-                    onChanged: (v) {
+                    onChanged: (v) async{
                       email = v;
+                      model.setEmail(v);
+                      if (model.email!.contains('@')) {
+                       ApiResponse res =   await model.emailExist(model.email);
+                       if(res.isSuccess==true){
+                        ToastUtil.showToast(context, 'Your email already attached to an account');
+                       }
+                      }
                     },
                     hintText: 'Email Address',
                   ),
@@ -110,7 +119,7 @@ class SignupPageStepOne extends StatelessWidget {
                             : Icons.visibility,
                       ),
                       onPressed: () {
-                        model.setVisibilityOne(!model.isVisibleTwo);
+                        model.setVisibilityTwo(!model.isVisibleTwo);
                       },
                     ),
                     hintText: 'Re-enter password',
@@ -124,7 +133,7 @@ class SignupPageStepOne extends StatelessWidget {
                       bottom: 12,
                     ),
                     child: PrimaryButton(
-                      onPressed: () {
+                      onPressed: ()async {
                         if (email == null ||
                             email!.isEmpty ||
                             email!.contains('@') == false) {
@@ -139,6 +148,10 @@ class SignupPageStepOne extends StatelessWidget {
                             'Password must match and greater than 6',
                           );
                         }
+                            ApiResponse res =   await model.emailExist(model.email);
+                       if(res.isSuccess==true){
+                        ToastUtil.showToast(context, 'Your email already attached to an account');
+                       }else{
                         final SignupRequestBody body = SignupRequestBody(
                           email: email,
                           password: password,
@@ -149,8 +162,10 @@ class SignupPageStepOne extends StatelessWidget {
                           RouteNames.personalDetailsPage,
                           arguments: body,
                         );
+                       }
+                        
                       },
-                      label: 'Continue',
+                      label:model.isBusy?'Please wait...': 'Continue',
                     ),
                   ),
                 ],

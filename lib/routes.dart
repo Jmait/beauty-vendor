@@ -101,7 +101,9 @@ Route<RouteSettings> generateRoute(RouteSettings routeSettings) {
     case RouteNames.settingsPage:
       return MaterialPageRoute(builder: (_) => const SettingsPage());
     case RouteNames.codeVerification:
-      return MaterialPageRoute(builder: (_) => const CodeverificationPage());
+          final CodeRequestVerification payload =
+          routeSettings.arguments as CodeRequestVerification;
+      return MaterialPageRoute(builder: (_) =>  CodeverificationPage(payload: payload,),);
     default:
       return MaterialPageRoute(
           builder: (_) => const SecondProductIntroductionPage());

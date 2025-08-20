@@ -19,12 +19,12 @@ class ResetPasswordPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print('resetCode is ${payload?.code}');
     String? password;
     String? cPassword;
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: Colors.white,
           elevation: 0,
           scrolledUnderElevation: 0,
         ),
@@ -65,17 +65,36 @@ class ResetPasswordPage extends StatelessWidget {
                     height: 23,
                   ),
                   PrimaryFormField(
-                    isObscure: true,
+                      suffixIcon: IconButton(
+                      icon: Icon(
+                        model.isVisibleOne
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        model.setVisibilityOne(!model.isVisibleOne);
+                      },),
+                    isObscure: model.isVisibleOne,
                     onChanged: (v) {
                       password = v;
                     },
+                    
                     hintText: 'Enter password',
                   ),
                   const SizedBox(
                     height: 19,
                   ),
                   PrimaryFormField(
-                    isObscure: true,
+                    isObscure: model.isVisibleTwo,
+                      suffixIcon: IconButton(
+                      icon: Icon(
+                        model.isVisibleTwo
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        model.setVisibilityTwo(!model.isVisibleTwo);
+                      },),
                     onChanged: (v) {
                       cPassword = v;
                     },
@@ -85,7 +104,7 @@ class ResetPasswordPage extends StatelessWidget {
                     height: 56,
                   ),
                   PrimaryButton(
-                    onPressed: () async {
+                    onPressed:model.isBusy?null: () async {
                       if (password != cPassword) {
                         ToastUtil.showToast(
                           context,

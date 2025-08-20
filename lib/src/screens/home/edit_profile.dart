@@ -24,6 +24,7 @@ class EditProfilePage extends StatelessWidget {
         TextEditingController(text: userProfileDetails.email.toString());
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
@@ -108,12 +109,12 @@ class EditProfilePage extends StatelessWidget {
                       );
                     }
                     EditProfileBody body = EditProfileBody(
-                      firstName: firstNameController.text,
-                      lastName: lastNameController.text,
+                      firstName: firstNameController.text.trim(),
+                      lastName: lastNameController.text.trim(),
                       image: model.profileImage ?? globalImageUrl,
-                      phoneNumber: phoneNumberController.text,
+                      phoneNumber: phoneNumberController.text.trim(),
                       notificationId: null,
-                      email: emailController.text,
+                      email: emailController.text.trim(),
                     );
                     ApiResponse response = await model.editProfile(body);
                     if (context.mounted && response.isSuccess == true) {

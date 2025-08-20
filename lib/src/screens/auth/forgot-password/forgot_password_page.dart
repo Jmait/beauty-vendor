@@ -15,10 +15,10 @@ class ForgotPasswordPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String? email;
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: Colors.white,
           elevation: 0,
           scrolledUnderElevation: 0,
         ),
@@ -60,7 +60,7 @@ class ForgotPasswordPage extends StatelessWidget {
                   ),
                   PrimaryFormField(
                     onChanged: (v) {
-                      email = v;
+                       model.setEmail(v);
                     },
                     hintText: 'Email address',
                   ),
@@ -69,21 +69,21 @@ class ForgotPasswordPage extends StatelessWidget {
                   ),
                   PrimaryButton(
                     onPressed: () async {
-                      if (email == null || !email!.contains('@')) {
+                      if (model.email == null || !model.email!.contains('@')) {
                         ToastUtil.showToast(
                           context,
                           'Please enter valid email',
                         );
                       } else {
                         ApiResponse response =
-                            await model.getResetPasswordCode(email);
+                            await model.getResetPasswordCode(model.email?.trim().toLowerCase());
                         if (response.isSuccess == true && context.mounted) {
                           Navigator.pushNamed(
                             context,
                             RouteNames.codeVerification,
                             arguments: CodeRequestVerification(
                               codeToken: model.resetCodeToken,
-                              email: email,
+                              email: model.email,
                             ),
                           );
                         } else {

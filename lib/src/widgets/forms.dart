@@ -39,6 +39,7 @@ class PrimaryFormField extends StatelessWidget {
       this.readOnly = false,
       this.suffixIcon,
       this.controller,
+      this.textInputTyppe,
       this.hintText});
   final Function(String)? onChanged;
   final String? hintText;
@@ -46,6 +47,7 @@ class PrimaryFormField extends StatelessWidget {
   final bool readOnly;
   final TextEditingController? controller;
   final Widget? suffixIcon;
+  final TextInputType? textInputTyppe;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +58,7 @@ class PrimaryFormField extends StatelessWidget {
         onChanged: onChanged,
         obscureText: isObscure,
         readOnly: readOnly,
+        keyboardType: textInputTyppe,
         controller: controller,
         decoration: InputDecoration(
           suffixIcon: suffixIcon,

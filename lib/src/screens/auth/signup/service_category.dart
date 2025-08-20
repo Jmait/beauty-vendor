@@ -5,8 +5,7 @@ import 'package:beauty_connect_vendor/core/viewModels/provider_arch/base_view.da
 import 'package:beauty_connect_vendor/core/viewModels/services_vm/service_api_vm.dart';
 import 'package:beauty_connect_vendor/src/widgets/buttons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
-
+import 'package:dio/dio.dart';
 import 'package:flutter_svg/svg.dart';
 
 class ServiceCategoryPage extends StatefulWidget {
@@ -17,17 +16,7 @@ class ServiceCategoryPage extends StatefulWidget {
 }
 
 class _SignupPageStepFourState extends State<ServiceCategoryPage> {
-  Set<String> selectedServices = {};
-  void toggleSelection(String serviceTitle) {
-    setState(() {
-      if (selectedServices.contains(serviceTitle)) {
-        selectedServices.remove(serviceTitle);
-      } else {
-        selectedServices.add(serviceTitle);
-      }
-    });
-  }
-
+  
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -38,7 +27,9 @@ class _SignupPageStepFourState extends State<ServiceCategoryPage> {
           scrolledUnderElevation: 0,
         ),
         body: BaseViewModel<ServiceApiVm>(
-            onModelReady: (model) => model.getServiceCategories(),
+            onModelReady: (model){
+              WidgetsBinding.instance.addPostFrameCallback((c)=>model.getServiceCategories());
+            },
             builder: (context, model, child) {
               if (model.isBusy) {
                 return const Center(
@@ -96,14 +87,12 @@ class _SignupPageStepFourState extends State<ServiceCategoryPage> {
                               (index) => ServiceCategoriesCard(
                                 image: '${serviceCategory![index].imagePath}',
                                 onSelected: () {
-                                  // print(serviceCategory[index]
-                                  //     .imagePath
-                                  //     .toString());
-                                  toggleSelection(
+                                  
+                                  model.setSelectedService(
                                     serviceCategory![index].id.toString(),
                                   );
                                 },
-                                isSelected: selectedServices.contains(
+                                isSelected: model.selectedServices.contains(
                                   serviceCategory![index].id.toString(),
                                 ),
                                 serviceTitle:
@@ -121,7 +110,7 @@ class _SignupPageStepFourState extends State<ServiceCategoryPage> {
                             BusinessSetupRequestBody(
                           businessName: widget.incomingPayload.businessName,
                           website: widget.incomingPayload.website,
-                          serviceCategoryIds: selectedServices.toList(),
+                          serviceCategoryIds: model.selectedServices.toList(),
                         );
                         Navigator.pushNamed(
                           context,
@@ -169,13 +158,7 @@ class ServiceCategoriesCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              SvgPicture.network(
-                image, // Replace with your network SVG URL
-                height: 72,
-                width: 72,
-                placeholderBuilder: (BuildContext context) =>
-                    const CircularProgressIndicator(),
-              ),
+              SafeSvgNetwork(url: image,errorWidget: Container(),),  
               const SizedBox(
                 width: 24,
               ),
@@ -189,6 +172,74 @@ class ServiceCategoriesCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+
+class SafeSvgNetwork extends StatefulWidget {
+  final String url;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final Widget placeholder;
+  final Widget errorWidget;
+
+   SafeSvgNetwork({
+    Key? key,
+    required this.url,
+    this.width,
+    this.height,
+    this.fit = BoxFit.contain,
+    this.placeholder = const CircularProgressIndicator(),
+    this.errorWidget = const Icon(Icons.error),
+  }) : super(key: key);
+
+  @override
+  State<SafeSvgNetwork> createState() => _SafeSvgNetworkState();
+}
+
+class _SafeSvgNetworkState extends State<SafeSvgNetwork> {
+  final Dio dio =  Dio();
+    late final Future<Widget> _svgFuture;
+  
+  Future<Widget> _loadSvg() async {
+    print('i rebuild');
+    try {
+      final response = await dio.get(widget.url);
+      if (response.statusCode == 200) {
+        return SvgPicture.string(
+          response.data,
+          width: widget.width,
+          height: widget.height,
+          fit: widget.fit,
+        );
+      } else {
+        return widget.errorWidget;
+      }
+    } catch (_) {
+      return widget.errorWidget;
+    }
+  }
+ @override
+  void initState() {
+    super.initState();
+    _svgFuture = _loadSvg(); 
+  }
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Widget>(
+      future: _svgFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return widget.placeholder;
+        } else if (snapshot.hasData) {
+          return snapshot.data!;
+        } else {
+          return widget.errorWidget;
+        }
+      },
     );
   }
 }

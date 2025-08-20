@@ -1,3 +1,4 @@
+import 'package:beauty_connect_vendor/constants/routes_names.dart';
 import 'package:beauty_connect_vendor/constants/styles.dart';
 import 'package:beauty_connect_vendor/core/network/network_error.dart';
 import 'package:beauty_connect_vendor/core/viewModels/auth_vm/auth_vm.dart';
@@ -5,7 +6,6 @@ import 'package:beauty_connect_vendor/core/viewModels/provider_arch/base_view.da
 import 'package:beauty_connect_vendor/core/viewModels/services_vm/service_api_vm.dart';
 import 'package:beauty_connect_vendor/src/screens/auth/signup/personal_details.dart';
 
-import 'package:beauty_connect_vendor/src/widgets/buttons.dart';
 import 'package:beauty_connect_vendor/src/widgets/export_widgets.dart';
 
 import 'package:flutter/material.dart';
@@ -22,11 +22,7 @@ class CreateServicePage extends StatelessWidget {
       DurationOfServiceModel(name: '1 hour', value: '60'),
       DurationOfServiceModel(name: '2 hours', value: '180'),
     ];
-    String? serviceName;
-    String? price;
-    String? priceType;
-    String? durationValue = '30';
-    String? categoryId;
+   
     print('calling');
     return SafeArea(
       child: Scaffold(
@@ -38,8 +34,13 @@ class CreateServicePage extends StatelessWidget {
           ),
           child: BaseViewModel<ServiceApiVm>(onModelReady: (model) {
             print('called');
-            WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-              model.getMyBusinessCategory('$globalBusinessId');
+            WidgetsBinding.instance.addPostFrameCallback((timeStamp)async {
+              if (globalBusinessId!=null&&globalBusinessId!.isNotEmpty) {
+              await  model.getMyBusinessCategory('$globalBusinessId');
+                if (model.serviceCategory!.isNotEmpty && model.categoryId == null) {
+                     model.setCategoryId(model.serviceCategory!.first.id);
+        }
+              }
             });
           }, builder: (context, model, child) {
             return Stack(
@@ -77,7 +78,7 @@ class CreateServicePage extends StatelessWidget {
                         ),
                         PrimaryDropdownField(
                             onChanged: (v) {
-                              categoryId = v;
+                              model.setCategoryId(v);
                             },
                             value: model.serviceCategory!.isEmpty
                                 ? null
@@ -98,21 +99,30 @@ class CreateServicePage extends StatelessWidget {
                           height: 20,
                         ),
                         PrimaryFormWithLabel(
+                          
                           label: 'Service name',
                           onChanged: (v) {
-                            serviceName = v;
+                            model.setServiceName(v);
                           },
                         ),
                         const SizedBox(
                           height: 24,
                         ),
-                        const PrimaryDropdownField(
+                         PrimaryDropdownField(
+                          value: 'everyone',
                           fieldLabel: 'Service available for',
-                          items: [],
+                          onChanged: (v){
+                            model.setAvailableFor(v);
+                          },
+                          items: [
+                            DropdownMenuItem(value: 'everyone',child: Text('Everyone', style: GlobalStyles.pSize14,), ),
+                            DropdownMenuItem(value: 'male',child: Text('Male',style: GlobalStyles.pSize14), ),
+                            DropdownMenuItem(value: 'female',child: Text('Female',style: GlobalStyles.pSize14),),
+                          ],
                           hint: 'Everyone',
                         ),
                         const SizedBox(
-                          height: 64,
+                          height: 40,
                         ),
                         Text(
                           'Pricing and Duration',
@@ -137,7 +147,7 @@ class CreateServicePage extends StatelessWidget {
                               child: PrimaryDropdownField(
                                 value: duration.first.value,
                                 onChanged: (v) {
-                                  durationValue = v;
+                                  model.setDurationValue(v);
                                 },
                                 fieldLabel: 'Duration',
                                 width: 189,
@@ -158,7 +168,7 @@ class CreateServicePage extends StatelessWidget {
                               child: PrimaryDropdownField(
                                 value: 'Fixed',
                                 onChanged: (v) {
-                                  priceType = v;
+                                  model.setPriceType(v);
                                 },
                                 fieldLabel: 'Price type',
                                 width: 189,
@@ -183,26 +193,26 @@ class CreateServicePage extends StatelessWidget {
                         ),
                         PrimaryFormWithLabel(
                           label: 'Price',
+                          textInputTyppe: TextInputType.number,
                           hintText: 'NGN 0.0',
                           onChanged: (v) {
-                            price = v;
-                            print('price: $price');
+                            model.setPrice(v);
                           },
                         ),
                       ]),
                 ),
                 PrimaryButton(
-                    onPressed: () async {
+                    onPressed:model.isBusy?null: () async {
                       ServiceCreationRequestBody body =
                           ServiceCreationRequestBody(
-                              name: serviceName,
-                              price: int.parse('$price'),
-                              serviceCategoryId: categoryId,
-                              duration: int.parse('$durationValue'),
+                              name: model.serviceName,
+                              price: int.parse('${model.price}'),
+                              serviceCategoryId: model.categoryId,
+                              duration: int.parse('${model.durationValue}'),
                               depositPercentage: 100,
-                              priceType: 'FIXED',
-                              serviceAvailability: 'EVERYONE',
-                              numberOfSpecialist: 0);
+                              priceType: model.priceType,
+                              serviceAvailability: model.availableFor,
+                              numberOfSpecialist: 1);
                       ApiResponse res = await model.createService(body);
                       if (res.isSuccess == true && context.mounted) {
                         ToastUtil.showToast(
@@ -210,7 +220,7 @@ class CreateServicePage extends StatelessWidget {
                           'Service successfully created',
                           isError: false,
                         );
-                        Navigator.pop(context);
+                        Navigator.popAndPushNamed(context, RouteNames.serviceListPage);
                       } else {
                         return ToastUtil.showToast(
                           context,
@@ -218,7 +228,7 @@ class CreateServicePage extends StatelessWidget {
                         );
                       }
                     },
-                    label: 'Save')
+                    label:model.isBusy?'Please wait...': 'Save')
               ],
             );
           }),
@@ -303,6 +313,7 @@ class PrimaryDropdownField extends StatelessWidget {
           height: height,
           child: DropdownButtonFormField<dynamic>(
               value: value,
+              dropdownColor: Colors.white,
               hint: Text(
                 hint,
                 style: GlobalStyles.pSize16,

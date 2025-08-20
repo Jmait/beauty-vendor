@@ -13,7 +13,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 class CodeverificationPage extends StatefulWidget {
   const CodeverificationPage({
     super.key,
-    this.payload,
+   required this.payload,
   });
 
   final CodeRequestVerification? payload;
@@ -53,10 +53,10 @@ class _CodeverificationPageState extends State<CodeverificationPage> {
 
   @override
   Widget build(BuildContext context) {
-    print(widget.payload!.email);
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: Colors.white,
           elevation: 0,
           scrolledUnderElevation: 0,
         ),
@@ -169,8 +169,8 @@ class _CodeverificationPageState extends State<CodeverificationPage> {
                         ApiResponse response = await model.verifyPassResetOtp(
                           codeToken: widget.payload?.codeToken,
                           code: _controllers
-                              .map((controller) => controller.text)
-                              .join(),
+                              .map((controller) => controller.text.trim())
+                              .join().trim(),
                         );
                         if (response.isSuccess == true && context.mounted) {
                           Navigator.pushNamed(
@@ -179,7 +179,7 @@ class _CodeverificationPageState extends State<CodeverificationPage> {
                             arguments: CodeRequestVerification(
                               code: _controllers
                                   .map((controller) => controller.text)
-                                  .join(),
+                                  .join().trim(),
                               codeToken: widget.payload?.codeToken,
                             ),
                           );

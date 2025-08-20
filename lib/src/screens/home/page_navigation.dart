@@ -7,7 +7,6 @@ import 'package:beauty_connect_vendor/src/screens/chats/contacts.dart';
 import 'package:beauty_connect_vendor/src/screens/home/home.dart';
 import 'package:beauty_connect_vendor/src/screens/home/profile.dart';
 import 'package:beauty_connect_vendor/src/screens/notifications/activity/appointment.dart';
-import 'package:beauty_connect_vendor/src/screens/notifications/notifications_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';

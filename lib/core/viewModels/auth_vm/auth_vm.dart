@@ -5,8 +5,6 @@ import 'package:beauty_connect_vendor/core/apis/file_upload/uploaded_model.dart'
 import 'package:beauty_connect_vendor/core/apis/services/services_api.dart';
 import 'package:beauty_connect_vendor/core/model/auth/activies.model.dart';
 import 'package:beauty_connect_vendor/core/model/auth/profile.model.dart';
-import 'package:beauty_connect_vendor/core/model/services/business_details.dart';
-import 'package:beauty_connect_vendor/core/model/services/services.dart';
 import 'package:beauty_connect_vendor/core/network/network_error.dart';
 import 'package:beauty_connect_vendor/core/network/storage.dart';
 import 'package:beauty_connect_vendor/core/utils/utils.dart';
@@ -22,7 +20,6 @@ String? globalBusinessId;
 class AuthViewModel extends BaseModel implements AuthApiAbsctract {
   final AuthApis _apis = AuthApis();
   final FileUploadApi _fileApi = FileUploadApi();
-  final ServicesApi _serviceApi = ServicesApi();
   BusinessProfileModel? _businessProfileModel;
   BusinessProfileModel? get businessModel => _businessProfileModel;
   String? _firstName;
@@ -41,8 +38,7 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
   String? get profileImage => _profileImage;
   String? _resetCodeToken;
   String? get resetCodeToken => _resetCodeToken;
-  BusinessData? _business;
-  BusinessData? get business => _business;
+
   bool _notVisibleTwo = true;
   bool _notVisibleOne = true;
   bool get isVisibleOne => _notVisibleOne;
@@ -50,9 +46,21 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
   // List<AwaitingReviewData>? _awaitingReviewData = [];
   // List<AwaitingReviewData>? get awaitingReview => _awaitingReviewData;
   @override
-  Future emailExist() {
-    // TODO: implement emailExist
-    throw UnimplementedError();
+  Future emailExist(String? email)async {
+      try {
+        setBusy(true);
+        Response response=  await _apis.emailExist(email);
+        return ApiResponse(isSuccess: response.data['data']['isExist'], message: 'Your email is attached to existing account');
+    
+      } catch (e) {
+        return ApiResponse(isSuccess: false, message: 'Something went wrong ');
+      }finally{
+        setBusy(false);
+      }
+  }
+
+  void setEmail(String? email){
+    _email= email?.trim().toLowerCase();
   }
 
   void setVisibilityOne(bool v) {
@@ -85,9 +93,7 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
 
       await WriteToStorage.write(
           'accessToken', response.data['data']['accessToken']);
-      bool isBusinessSetup = response.data['data']['isBusinessSetUp'];
       writetoSharePrefernce('isLoggedIn', 'Yes');
-      writetoSharePrefernce('isBusinessSetUp', isBusinessSetup ? 'Yes' : 'No');
       setBusy(false);
       return ApiResponse(
           message: response.data['message'], statusCode: 0, isSuccess: true);
@@ -189,7 +195,7 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
   Future userActivities(String status) async {
     try {
       setBusy(true);
-      Response response = await _apis.userActivities(status);
+       await _apis.userActivities(status);
       // ActivitiesModel model = ActivitiesModel.fromJson(response.data);
       setBusy(false);
     } catch (e) {
@@ -203,13 +209,15 @@ class AuthViewModel extends BaseModel implements AuthApiAbsctract {
     try {
       setBusy(true);
       Response response = await _apis.profile();
+      print(response);
       BusinessProfileModel? model =
           BusinessProfileModel.fromJson(response.data);
-      print('called all the time');
+      print('data ${model.data}');    
       _isBusinessSetup = await getPrefString('isBusinessSetUp');
       _businessProfileModel = model;
-      _business = model.data!.business;
 
+      
+      print(model.data?.business?.address);
       globalBusinessId = model.data!.business?.id;
       _firstName = response.data['data']['firstName'];
       _lastName = response.data['data']['lastName'];
@@ -340,7 +348,7 @@ class FileUploadVm extends BaseModel {
       List<String> images, String? businessId) async {
     try {
       setBusy(true);
-      Response res = await _servapi.updateBusinessImages(images, businessId);
+      await _servapi.updateBusinessImages(images, businessId);
       setBusy(false);
       return ApiResponse(
         message: 'Image successfully uploaded',
@@ -388,6 +396,7 @@ class ActivitiesVm extends BaseModel {
 
       setBusy(false);
     } catch (e) {
+      print('nah me');
       print(e);
       setBusy(false);
     }

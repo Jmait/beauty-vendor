@@ -5,7 +5,6 @@ import 'package:beauty_connect_vendor/core/model/auth/profile.model.dart';
 import 'package:beauty_connect_vendor/core/model/services/business_details.dart';
 import 'package:beauty_connect_vendor/core/viewModels/auth_vm/auth_vm.dart';
 import 'package:beauty_connect_vendor/core/viewModels/provider_arch/base_view.dart';
-import 'package:beauty_connect_vendor/core/viewModels/services_vm/service_api_vm.dart';
 import 'package:beauty_connect_vendor/src/widgets/export_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -20,14 +19,12 @@ class SetupGuidePage extends StatelessWidget {
         body: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.only(left: 16.0, right: 16),
-            child: BaseViewModel<ServiceApiVm>(onModelReady: (model) {
-              print(globalBusinessId);
-              if (globalBusinessId != null) {
-                model.getMyBusinessDetails('$globalBusinessId');
-                return;
-              }
+            child: BaseViewModel<AuthViewModel>(onModelReady: (model) {
+             WidgetsBinding.instance.addPostFrameCallback((c)=>
+              model.profile()
+             );
             }, builder: (context, model, child) {
-              final data = model.businessDetailsModel?.data;
+              final data = model.businessModel?.data?.business;
 
               if (model.isBusy) {
                 return const Padding(
@@ -77,7 +74,7 @@ class SetupGuidePage extends StatelessWidget {
                           height: 48,
                           width: 223,
                           child: Text(
-                            'Hi, you’re almost done, just a few steps left',
+                            'Hi ${model.businessModel?.data?.firstName}, you’re almost done, just a few steps left',
                             style: GlobalStyles.pSize18
                                 .copyWith(color: Colors.white),
                           ),
@@ -99,7 +96,7 @@ class SetupGuidePage extends StatelessWidget {
                           ),
                           child: Center(
                             child: Text(
-                              '${calculateCompletionPercentage(model: model.businessDetailsModel)}%',
+                              '${calculateCompletionPercentage(data: data)}%',
                               style: GlobalStyles.pSize16.copyWith(
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white,
@@ -127,18 +124,18 @@ class SetupGuidePage extends StatelessWidget {
                   ),
                   SetupCard(
                     guideDetails: 'Add your business address',
-                    isCompleted: data?.address1 != null,
+                    isCompleted: data?.address != null,
                     onTap: () {
-                      if (data?.address1 == null && data?.name != null) {
+                      if (data?.address == null && data?.name != null) {
                         Navigator.pushNamed(
                           context,
                           RouteNames.businessAddressPage,
                           arguments: BusinessSetupRequestBody(
                             businessName: data?.name,
                             address: {
-                              'place': data?.address1,
-                              'lat': data?.location1!.coordinates![0],
-                              'lng': data?.location1!.coordinates![1]
+                              'place': data?.address,
+                              'lat': data?.location?.coordinates![0],
+                              'lng': data?.location?.coordinates![1]
                             },
                           ),
                         );
@@ -155,7 +152,7 @@ class SetupGuidePage extends StatelessWidget {
                     isCompleted: data?.imagePath?.isNotEmpty == true,
                     onTap: () {
                       if (data?.imagePath?.isNotEmpty == false ||
-                          data?.imagePath == null && data?.address1 != null) {
+                          data?.imagePath == null && data?.address != null) {
                         Navigator.pushNamed(
                           context,
                           RouteNames.uploadWorkPlaceImagePage,
@@ -170,9 +167,9 @@ class SetupGuidePage extends StatelessWidget {
                   ),
                   SetupCard(
                     guideDetails: 'Set up your service category',
-                    isCompleted: data?.serviceCategory!.isNotEmpty == true,
+                    isCompleted: data?.serviceCategoryIds?.isNotEmpty == true,
                     onTap: () {
-                      if (data?.serviceCategory!.isNotEmpty == false &&
+                      if (data?.serviceCategoryIds?.isNotEmpty == false &&
                           data?.imagePath?.isNotEmpty == true) {
                         Navigator.pushNamed(
                           context,
@@ -180,9 +177,9 @@ class SetupGuidePage extends StatelessWidget {
                           arguments: BusinessSetupRequestBody(
                             businessName: data?.name,
                             address: {
-                              'place': data?.address1,
-                              'lat': data?.location1!.coordinates![0],
-                              'lng': data?.location1!.coordinates![1]
+                              'place': data?.address,
+                              'lat': data?.location?.coordinates![0],
+                              'lng': data?.location?.coordinates![1]
                             },
                           ),
                         );
@@ -199,16 +196,16 @@ class SetupGuidePage extends StatelessWidget {
                     isCompleted: data?.availability!.isNotEmpty == true,
                     onTap: () {
                       if (data?.availability!.isNotEmpty == false &&
-                          data?.serviceCategory!.isNotEmpty == true) {
+                          data?.serviceCategoryIds!.isNotEmpty == true) {
                         Navigator.pushNamed(
                           context,
                           RouteNames.businessHoursPage,
                           arguments: BusinessSetupRequestBody(
                             businessName: data?.name,
                             address: {
-                              'place': data?.address1,
-                              'lat': data?.location1!.coordinates![0],
-                              'lng': data?.location1!.coordinates![1]
+                              'place': data?.address,
+                              'lat': data?.location?.coordinates![0],
+                              'lng': data?.location?.coordinates![1]
                             },
                           ),
                         );
@@ -292,39 +289,20 @@ class SetupCard extends StatelessWidget {
   }
 }
 
-// int calculateCompletionPercentage(
-//   BusinessDetailsModel? model,
-// {BusinessData? businessDataFromProfile}) {
-//   int percent = 0;
 
-//   final data = model?.data;
-
-//   if (data != null) {
-//     // Increment percent based on non-null fields
-//     if (data.name != null) percent += 20;
-//     if (data.address1 != null) percent += 20;
-
-//     if (data.serviceCategory!.isNotEmpty == true) percent += 20;
-//     if (data.availability!.isNotEmpty == true) percent += 20;
-//     if (data.imagePath!.isNotEmpty == true) percent += 20;
-//     // Add more fields as needed
-//   }
-
-//   return percent;
-// }
 
 int calculateCompletionPercentage({
   BusinessDetailsModel? model,
-  BusinessData? businessDataFromProfile,
+  Business? data,
 }) {
   int percent = 0;
 
-  final dynamic data = model?.data ?? businessDataFromProfile;
-
+    
   if (data != null) {
+    print(data.name);
     if (data.name != null && data.name!.isNotEmpty) percent += 20;
-    if (data.address1 != null && data.address1!.isNotEmpty) percent += 20;
-    if (data.serviceCategory != null && data.serviceCategory!.isNotEmpty)
+    if (data.address != null && data.address!.isNotEmpty) percent += 20;
+    if (data.serviceCategoryIds != null && data.serviceCategoryIds!.isNotEmpty)
       percent += 20;
     if (data.availability != null && data.availability!.isNotEmpty)
       percent += 20;

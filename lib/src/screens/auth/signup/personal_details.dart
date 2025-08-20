@@ -8,7 +8,7 @@ import 'package:beauty_connect_vendor/src/widgets/buttons.dart';
 import 'package:beauty_connect_vendor/src/widgets/forms.dart';
 import 'package:beauty_connect_vendor/src/widgets/toast.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+
 
 class PersonalDetailsPage extends StatelessWidget {
   const PersonalDetailsPage({super.key, required this.body});
@@ -58,7 +58,7 @@ class PersonalDetailsPage extends StatelessWidget {
                         width: 90,
                         child: Center(
                           child: Text(
-                            'DO',
+                             'DO',
                             style: GlobalStyles.pSize20.copyWith(
                               fontSize: 36,
                               color: Colors.white,
@@ -71,14 +71,7 @@ class PersonalDetailsPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(50),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 57, left: 62),
-                        child: SvgPicture.asset(
-                          'assets/icons/image-pick.svg',
-                          height: 32,
-                          width: 32,
-                        ),
-                      )
+                  
                     ],
                   ),
                   const SizedBox(
@@ -115,7 +108,7 @@ class PersonalDetailsPage extends StatelessWidget {
                   ),
                   PrimaryFormWithLabel(
                     label: 'Phone Number',
-                    hintText: '+234',
+                    hintText: '081xxxxxxxx',
                     onChanged: (v) {
                       phoneNumber = v;
                     },
@@ -142,11 +135,11 @@ class PersonalDetailsPage extends StatelessWidget {
                         );
                       }
                       final SignupRequestBody payload = SignupRequestBody(
-                        firstName: firstName,
-                        lastName: lastName,
-                        email: emailController.text,
-                        password: body.password,
-                        phoneNumber: phoneNumber,
+                        firstName: firstName?.trim(),
+                        lastName: lastName?.trim(),
+                        email: emailController.text.trim().toLowerCase(),
+                        password: body.password?.trim(),
+                        phoneNumber: phoneNumber?.trim(),
                         deviceId: 'xcdera',
                         type: 'BUSINESS',
                       );
@@ -180,6 +173,7 @@ class PrimaryFormWithLabel extends StatelessWidget {
       {super.key,
       required this.label,
       required this.onChanged,
+      this.textInputTyppe,
       this.readOnly = false,
       this.hintText,
       this.controller});
@@ -187,6 +181,7 @@ class PrimaryFormWithLabel extends StatelessWidget {
   final Function(String)? onChanged;
   final String? hintText;
   final bool readOnly;
+  final TextInputType? textInputTyppe;
   final TextEditingController? controller;
   @override
   Widget build(BuildContext context) {
@@ -206,6 +201,7 @@ class PrimaryFormWithLabel extends StatelessWidget {
           onChanged: onChanged,
           controller: controller,
           readOnly: readOnly,
+           textInputTyppe: textInputTyppe,
           hintText: hintText,
         ),
       ],

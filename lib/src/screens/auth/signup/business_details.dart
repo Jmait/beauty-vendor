@@ -78,10 +78,8 @@ class BusinessDetailsPage extends StatelessWidget {
                 const SizedBox(
                   height: 203,
                 ),
-                const Divider(),
-                const SizedBox(
-                  height: 8,
-                ),
+                
+                
                 PrimaryButton(
                   onPressed: () {
                     if (businessName != null) {

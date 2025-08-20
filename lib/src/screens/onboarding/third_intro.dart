@@ -1,5 +1,5 @@
-import 'package:beauty_connect_vendor/constants/routes_names.dart';
-import 'package:beauty_connect_vendor/src/widgets/buttons.dart';
+
+import 'package:beauty_connect_vendor/constants/styles.dart';
 import 'package:flutter/material.dart';
 
 class ThirdProductIntroductionPage extends StatelessWidget {
@@ -13,41 +13,7 @@ class ThirdProductIntroductionPage extends StatelessWidget {
         padding: const EdgeInsets.only(top: 48.0, right: 61, left: 60),
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 112, right: 112),
-              child: Row(children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 17.22,
-                    width: 17.22,
-                    child: CircleAvatar(),
-                  ),
-                ),
-                SizedBox(
-                  width: 14,
-                ),
-                Expanded(
-                  child: SizedBox(
-                    height: 17.22,
-                    width: 17.22,
-                    child: CircleAvatar(),
-                  ),
-                ),
-                SizedBox(
-                  width: 14,
-                ),
-                Expanded(
-                  child: SizedBox(
-                    height: 17.22,
-                    width: 17.22,
-                    child: CircleAvatar(
-                      backgroundColor: Color(0xFF031624),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-            SizedBox(height: 94),
+          
             Center(
               child: Stack(
                 children: [
@@ -155,7 +121,7 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                                       style: TextStyle(fontSize: 12.52),
                                     ),
                                     SizedBox(
-                                      height: 53.57,
+                                      height: 63.57,
                                     ),
                                     Text(
                                       '12pm',
@@ -223,30 +189,9 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                           child: Align(
                             alignment: AlignmentDirectional.topCenter,
                             child: Container(
-                              height: 57.91,
+                              height: 72.91,
                               width: 160.43,
-                              padding: const EdgeInsets.only(
-                                  top: 9.39, left: 12.52, right: 12.52),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '1:30am, 18th May',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12.52,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    height: 6.26,
-                                  ),
-                                  Text(
-                                    'Haircut',
-                                    style: TextStyle(fontSize: 12.52),
-                                  )
-                                ],
-                              ),
-                              decoration: BoxDecoration(
+                               decoration: BoxDecoration(
                                 border: Border.all(
                                   color: const Color(0xFF06D6A0),
                                 ),
@@ -255,6 +200,23 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                                 ),
                                 color: const Color(0xFFE9FFF9),
                               ),
+                              padding: const EdgeInsets.only(
+                                  top: 9.39, left: 12.52, right: 12.52),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '1:30am, 18th May',
+                                    style: GlobalStyles.pSize12
+                                  ),
+                                const  SizedBox(height: 8.0,),
+                                  Text(
+                                    'Haircut',
+                                    style: GlobalStyles.pSize12,
+                                  )
+                                ],
+                              ),
+                             
                             ),
                           ),
                         ),
@@ -305,17 +267,8 @@ class ThirdProductIntroductionPage extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(
-              height: 60,
-            ),
-            PrimaryButton(
-                onPressed: () {
-                  Navigator.pushNamed(
-                    context,
-                    RouteNames.signupStepOne,
-                  );
-                },
-                label: 'Next'),
+            
+          
           ],
         ),
       ),

@@ -333,7 +333,9 @@ class AppointmentEmptyStateCard extends StatelessWidget {
 Widget userAppointments(String status) {
   return BaseViewModel<ActivitiesVm>(onModelReady: (model) {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      model.userActivities(status);
+        if (globalBusinessId!=null&&globalBusinessId!.isNotEmpty) {
+         model.userActivities(status); 
+        }
     });
   }, builder: (context, model, child) {
     if (model.isBusy) {

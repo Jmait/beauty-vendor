@@ -8,7 +8,17 @@ class BusinessProfileModel {
   BusinessProfileModel.fromJson(Map<String, dynamic> json) {
     statusCode = json['statusCode'];
     message = json['message'];
-    data = json['data'] != null ? Data.fromJson(json['data']) : null;
+    data = json['data'] != null ? new Data.fromJson(json['data']) : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['statusCode'] = this.statusCode;
+    data['message'] = this.message;
+    if (this.data != null) {
+      data['data'] = this.data!.toJson();
+    }
+    return data;
   }
 }
 
@@ -25,23 +35,22 @@ class Data {
   String? status;
   String? deviceId;
   String? image;
-  BusinessData? business;
+  Business? business;
 
-  Data({
-    this.id,
-    this.createdAt,
-    this.updatedAt,
-    this.firstName,
-    this.lastName,
-    this.email,
-    this.phoneNumber,
-    this.type,
-    this.verified,
-    this.status,
-    this.deviceId,
-    this.image,
-    this.business,
-  });
+  Data(
+      {this.id,
+      this.createdAt,
+      this.updatedAt,
+      this.firstName,
+      this.lastName,
+      this.email,
+      this.phoneNumber,
+      this.type,
+      this.verified,
+      this.status,
+      this.deviceId,
+      this.image,
+      this.business});
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -57,104 +66,118 @@ class Data {
     deviceId = json['deviceId'];
     image = json['image'];
     business = json['business'] != null
-        ? BusinessData.fromJson(json['business'])
+        ? new Business.fromJson(json['business'])
         : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['id'] = this.id;
+    data['createdAt'] = this.createdAt;
+    data['updatedAt'] = this.updatedAt;
+    data['firstName'] = this.firstName;
+    data['lastName'] = this.lastName;
+    data['email'] = this.email;
+    data['phoneNumber'] = this.phoneNumber;
+    data['type'] = this.type;
+    data['verified'] = this.verified;
+    data['status'] = this.status;
+    data['deviceId'] = this.deviceId;
+    data['image'] = this.image;
+    if (this.business != null) {
+      data['business'] = this.business!.toJson();
+    }
+    return data;
   }
 }
 
-class BusinessData {
+class Business {
   bool? verified;
-  bool? isEnabled;
+  bool? isEnable;
   String? id;
   String? createdAt;
   String? updatedAt;
   String? name;
-  List<String>? imagePath;
+  List? imagePath;
   String? websiteUrl;
   List<String>? serviceCategoryIds;
-  String? address1;
-  String? address2;
-  Location? location1;
-  String? location2;
+  String? address;
+  Location? location;
   List<Availability>? availability;
-  num? bookingCount;
-  num? totalReview;
-  String? sponsoredExpDate;
-  bool? isSponsored;
-  List<dynamic>? serviceCategory;
-  BusinessData({
-    this.verified,
-    this.isEnabled,
-    this.id,
-    this.createdAt,
-    this.updatedAt,
-    this.name,
-    this.imagePath,
-    this.websiteUrl,
-    this.serviceCategoryIds,
-    this.address1,
-    this.address2,
-    this.location1,
-    this.location2,
-    this.availability,
-    this.bookingCount,
-    this.totalReview,
-    this.sponsoredExpDate,
-    this.isSponsored,
-  });
 
-  BusinessData.fromJson(Map<String, dynamic> json) {
+  Business(
+      {this.verified,
+      this.isEnable,
+      this.id,
+      this.createdAt,
+      this.updatedAt,
+      this.name,
+      this.imagePath,
+      this.websiteUrl,
+      this.serviceCategoryIds,
+      this.address,
+      this.location,
+      this.availability});
+
+  Business.fromJson(Map<String, dynamic> json) {
     verified = json['verified'];
-    isEnabled = json['isEnabled'];
+    isEnable = json['isEnable'];
     id = json['id'];
     createdAt = json['createdAt'];
     updatedAt = json['updatedAt'];
     name = json['name'];
-    serviceCategoryIds =
-        (json['serviceCategoryIds'] as List?)?.cast<String>() ?? [];
-    imagePath = (json['imagePath'] as List?)?.cast<String>() ?? [];
-    if (imagePath != null) {
-      imagePath = List<String>.from(json['imagePath']);
-    }
-    if (serviceCategoryIds != null) {
-      serviceCategoryIds = List<String>.from(json['serviceCategoryIds']);
-      serviceCategory = List<String>.from(json['serviceCategoryIds']);
-      print('category is ${serviceCategory!.length}');
-    }
+    imagePath = json['imagePath'];
     websiteUrl = json['websiteUrl'];
-    address1 = json['address'];
-    address2 = json['address'];
-    location1 =
-        json['location1'] != null ? Location.fromJson(json['location1']) : null;
-    location2 = json['location2'];
-    availability = json['availability'] != null
-        ? (json['availability'] as List)
-            .map((e) => Availability.fromJson(e))
-            .toList()
+    serviceCategoryIds = json['serviceCategoryIds'].cast<String>();
+    address = json['address'];
+    location = json['location'] != null
+        ? new Location.fromJson(json['location'])
         : null;
+    if (json['availability'] != null) {
+      availability = <Availability>[];
+      json['availability'].forEach((v) {
+        availability!.add(new Availability.fromJson(v));
+      });
+    }
+  }
 
-    bookingCount = json['bookingCount'];
-    totalReview = json['totalReview'];
-    sponsoredExpDate = json['sponsoredExpDate'];
-    isSponsored = json['isSponsored'];
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['verified'] = this.verified;
+    data['isEnable'] = this.isEnable;
+    data['id'] = this.id;
+    data['createdAt'] = this.createdAt;
+    data['updatedAt'] = this.updatedAt;
+    data['name'] = this.name;
+    data['imagePath'] = this.imagePath;
+    data['websiteUrl'] = this.websiteUrl;
+    data['serviceCategoryIds'] = this.serviceCategoryIds;
+    data['address'] = this.address;
+    if (this.location != null) {
+      data['location'] = this.location!.toJson();
+    }
+    if (this.availability != null) {
+      data['availability'] = this.availability!.map((v) => v.toJson()).toList();
+    }
+    return data;
   }
 }
 
 class Location {
   String? type;
-  List<num>? coordinates;
+  List<int>? coordinates;
 
   Location({this.type, this.coordinates});
 
   Location.fromJson(Map<String, dynamic> json) {
     type = json['type'];
-    coordinates = List<num>.from(json['coordinates']);
+    coordinates = json['coordinates'].cast<int>();
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['type'] = type;
-    data['coordinates'] = coordinates;
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['type'] = this.type;
+    data['coordinates'] = this.coordinates;
     return data;
   }
 }
@@ -165,17 +188,21 @@ class Availability {
   String? closingTime;
   String? openingTime;
 
-  Availability({
-    this.day,
-    this.isOn,
-    this.closingTime,
-    this.openingTime,
-  });
+  Availability({this.day, this.isOn, this.closingTime, this.openingTime});
 
   Availability.fromJson(Map<String, dynamic> json) {
     day = json['day'];
     isOn = json['isOn'];
     closingTime = json['closingTime'];
     openingTime = json['openingTime'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['day'] = this.day;
+    data['isOn'] = this.isOn;
+    data['closingTime'] = this.closingTime;
+    data['openingTime'] = this.openingTime;
+    return data;
   }
 }
