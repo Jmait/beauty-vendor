@@ -86,7 +86,7 @@ class ChatViewModel extends BaseModel {
   Future initializedSocket(String userId) async {
     Map<String, dynamic> socketOptions = {
       'transports': ['websocket'],
-      'autoConnect': false,
+      'autoConnect': true,
     };
     try {
       socket = io.io(
@@ -98,25 +98,17 @@ class ChatViewModel extends BaseModel {
       socket.connect();
       socket.onConnect((data) {
         print('i am connected');
-        /***Perform desired action */
-        socket.emit('sendMessage', {
-          'senderId': '$globalBusinessId',
-          'receiverId': 'f94fc50a-c9c4-4e6d-a94f-007c125608a4',
-          'message': 'hello',
-          'senderType': 'BUSINESS',
-          'messageType': 'TEXT'
-        });
+      
       });
     } catch (e) {
       print(e);
-      // errorMessage = e.toString();
     }
   }
 
   Future getChats() async {
     try {
       setBusy(true);
-      Response response = await _aPi.getChats(1, 10);
+      Response response = await _aPi.getChats(1, 100);
       ChatContactCardModel model = ChatContactCardModel.fromJson(response.data);
 
       _contactList = model.data!.list;
