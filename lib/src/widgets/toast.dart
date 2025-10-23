@@ -47,7 +47,7 @@ class ToastUtil {
       fToast.showToast(
         child: toast,
         toastDuration: duration,
-        positionedToastBuilder: (context, child) {
+        positionedToastBuilder: (context, child,c) {
           return Positioned(
             child: child,
             top: top,
